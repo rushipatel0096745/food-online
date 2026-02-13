@@ -14,7 +14,7 @@ const Home = () => {
             response = response.data.cards[0].card.card.imageGridCards.info
             setData(response);
             console.log(response);
-            
+
         } catch (error) {
             console.log("error: ", error);
         }
@@ -25,7 +25,7 @@ const Home = () => {
     }, []);
 
     return (
-        <div className='container'>
+        <div className='container mt-5'>
             <div className='collection'>
                 <div className='row g-3'>
                     {data.map((ele) => {
@@ -40,6 +40,10 @@ const Home = () => {
                                         <img
                                             src={`https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,w_288,h_360/${ele.imageId}`}
                                             alt=''
+                                            className="rounded"
+                                            height={"360px"}
+                                            width={"100%"}
+
                                         />
                                     </div>
                                 </Link>

@@ -9,25 +9,29 @@ const Collections = () => {
 
     const [header, setHeader] = useState({ title: "", description: "" });
 
+    const [loading, setLoading] = useState(true);
+
     const [restaurantData, setRestaurantsData] = useState([]);
 
     const url = `https://www.swiggy.com/dapi/restaurants/list/v5?lat=23.02760&lng=72.58710&collection=${collectionId}&tags=&sortBy=&filters=&type=rcv2&offset=0&page_type=null`;
 
     async function getCollectionData() {
         try {
+            setLoading(true);
             let response = await fetch(url);
             response = await response.json();
 
             let restaurants = response.data.cards.slice(2);
             setRestaurantsData(restaurants);
-            
+
             setHeader({
                 title: response.data.cards[0].card.card.title,
                 description: response.data.cards[0].card.card.description,
             });
-            
+            setLoading(false);
+
             console.log(response);
-            console.log(restaurantData)
+            console.log(restaurantData);
         } catch (error) {
             console.log("error: ", error);
         }
@@ -39,35 +43,36 @@ const Collections = () => {
 
     return (
         <div className='container'>
-            <div className='header'>
-                <h1>{header.title}</h1>
-                <p>{header.description}</p>
-            </div>
-            <div className='row'>
-                {
-                    restaurantData.map((rest) => {
-                        const restData = {
-                            name: rest.card.card.info.name,
-                            area: rest.card.card.info.areaName,
-                            avgRating: rest.card.card.info.avgRating,
-                            cuisines: rest.card.card.info.cuisines,
-                            // items_at: rest.card.card.info.aggregatedDiscountInfoV3.header + rest.card.card.info.aggregatedDiscountInfoV3.subHeader,
-                            items_at: rest.card.card.info.aggregatedDiscountInfoV3.header,
-                            deliver: rest.card.card.info.sla.slaString,
-                            image: rest.card.card.info.cloudinaryImageId
-                        }   
-                        return (
-                            <RestaurantCard 
-                                restData = {restData}
-                                key={rest.card.card.info.id}
-                            />
-                        )
-                    })
-                }
-                <div className='col-4'>
-                    
-                </div>
-            </div>
+            {loading ? (
+                <>
+                    <div className='header'>
+                        <h1>{header.title}</h1>
+                        <p>{header.description}</p>
+                    </div>
+                    <div className='row g-4'>
+                        {restaurantData.map((rest) => {
+                            const restData = {
+                                id: rest.card.card.info.id,
+                                name: rest.card.card.info.name,
+                                area: rest.card.card.info.areaName,
+                                avgRating: rest.card.card.info.avgRating,
+                                cuisines: rest.card.card.info.cuisines,
+                                // items_at: rest.card.card.info.aggregatedDiscountInfoV3.header + rest.card.card.info.aggregatedDiscountInfoV3.subHeader,
+                                items_at: "53",
+                                deliver: rest.card.card.info.sla.slaString,
+                                image: rest.card.card.info.cloudinaryImageId,
+                            };
+                            return (
+                                <div className='col-4'>
+                                    <RestaurantCard restData={restData} key={rest.card.card.info.id} />
+                                </div>
+                            );
+                        })}
+                    </div>
+                </>
+            ) : (
+                <h1>Loading....</h1>
+            )}
         </div>
     );
 };
